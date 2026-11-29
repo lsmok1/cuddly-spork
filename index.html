@@ -1008,7 +1008,7 @@
       grid-template-columns: 1fr;
       padding: 16px 16px calc(86px + var(--safe-bottom));
     }
-    .sidebar { order: -1; position: static; }
+    .sidebar { position: static; }
     .mobile-start-bar {
       display: flex;
       position: fixed;
@@ -1118,7 +1118,8 @@
 
   const CHOICE_KEYS = ["A", "B", "C", "D"];
   const STORAGE_KEY = "atc_basics_study_stats_v1";
-  const APP_VERSION = "v1.4";
+  const APP_VERSION = "v1.4.1"; // Versioning: small changes -> 1.4.x, bigger changes -> 1.x.0
+  const UI_PREFS_KEY = "atc_basics_ui_prefs_v1";
   const SCHEMA_VERSION = 2; // v2 = official module numbers 2..31
   const EOC_PASS = 70.0;
   const MAX_QUIZ_CAP = 150;
@@ -1682,9 +1683,31 @@
 
   // --- App State ---
   const root = document.getElementById("app");
+  function loadCollapsedBlocks() {
+    try {
+      const raw = localStorage.getItem(UI_PREFS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.collapsedBlocks)) {
+          return new Set(parsed.collapsedBlocks.map(Number).filter(n => n >= 1 && n <= 5));
+        }
+      }
+    } catch (_) {}
+    return new Set();
+  }
+
+  function saveCollapsedBlocks() {
+    try {
+      localStorage.setItem(
+        UI_PREFS_KEY,
+        JSON.stringify({ collapsedBlocks: Array.from(setupState.collapsedBlocks).sort((a, b) => a - b) })
+      );
+    } catch (_) {}
+  }
+
   const setupState = {
     selectedModules: new Set([2, 3, 4, 5, 6, 7, 8, 9, 10]), // Official Modules 2-10
-    collapsedBlocks: new Set(),
+    collapsedBlocks: loadCollapsedBlocks(),
     analyticsTab: "graph", // "graph" | "mastery" | "history" | "notes"
     editingNoteQid: null,
     settingsOpen: false,
@@ -1972,6 +1995,7 @@
             <div class="block-actions">
               <button class="btn-xs" data-block-on="${b}">Select Block</button>
               <button class="btn-xs muted" data-block-off="${b}">Clear</button>
+              <button class="btn-xs muted" data-collapse="${b}" aria-expanded="${!isCollapsed}" style="border:1px solid var(--border);">${isCollapsed ? "Expand" : "Minimize"}</button>
             </div>
           </div>
           <div class="block-rows">${rowsHtml}</div>
@@ -2316,6 +2340,7 @@
         const b = Number(btn.dataset.collapse);
         if (setupState.collapsedBlocks.has(b)) setupState.collapsedBlocks.delete(b);
         else setupState.collapsedBlocks.add(b);
+        saveCollapsedBlocks();
         renderSetup(true);
       });
     });
