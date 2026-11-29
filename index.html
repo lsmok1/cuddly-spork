@@ -1159,7 +1159,7 @@
 
   const CHOICE_KEYS = ["A", "B", "C", "D"];
   const STORAGE_KEY = "atc_basics_study_stats_v1";
-  const APP_VERSION = "v1.5.1"; // Versioning: small changes -> 1.x.y, bigger changes -> 1.x.0
+  const APP_VERSION = "v1.5.0"; // Versioning: small changes -> 1.x.y, bigger changes -> 1.x.0
   const UI_PREFS_KEY = "atc_basics_ui_prefs_v1";
   const SCHEMA_VERSION = 2; // v2 = official module numbers 2..31
   const EOC_PASS = 70.0;
@@ -2192,7 +2192,9 @@
         </div>`;
     }
 
-    const qCountLabel = "Number of Questions";
+    const qCountLabel = avail > 0
+      ? `Number of Questions (${minAllowed}–${maxAllowed}${avail > MAX_QUIZ_CAP ? ` of ${avail} banked` : ""} • min 1/module)`
+      : "Number of Questions (select modules below)";
 
     const presetButtonsHtml = [10, 25, 50, 100, 150]
       .map(v => {
