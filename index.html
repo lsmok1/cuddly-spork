@@ -614,6 +614,187 @@
   .progress-track { width: 100%; height: 6px; background: var(--panel-alt); }
   .progress-fill { height: 100%; background: var(--accent); transition: width 0.2s; }
 
+  /* Exam Question Navigator Bar */
+  .exam-nav-bar {
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 8px 20px;
+  }
+  .exam-nav-inner {
+    max-width: 980px;
+    margin: 0 auto;
+  }
+  .exam-nav-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .exam-nav-left, .exam-nav-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn-bm-jump {
+    background: var(--amber-bg);
+    color: #fde68a;
+    border: 1px solid var(--amber);
+    border-radius: 6px;
+    padding: 6px 11px;
+    min-height: 32px;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+  .q-nav-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
+    gap: 6px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    max-height: 185px;
+    overflow-y: auto;
+  }
+  .q-nav-dot {
+    position: relative;
+    background: var(--panel-alt);
+    color: var(--muted);
+    border: 2px solid var(--border);
+    border-radius: 7px;
+    height: 36px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .q-nav-dot.answered {
+    background: rgba(2, 132, 199, 0.24);
+    border-color: var(--accent-dark);
+    color: var(--text);
+  }
+  .q-nav-dot.bookmarked {
+    border-color: var(--amber);
+    color: #fde68a;
+  }
+  .q-nav-dot.bookmarked::after {
+    content: "★";
+    position: absolute;
+    top: -4px;
+    right: 1px;
+    font-size: 0.62rem;
+    color: var(--amber);
+    line-height: 1;
+  }
+  .q-nav-dot.current {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35);
+    color: #fff;
+  }
+  .pill.bm { background: var(--amber-bg); color: #fde68a; border: 1px solid var(--amber); }
+  .pill.note { background: #1e3a5f; color: #bae6fd; border: 1px solid var(--accent); }
+
+  /* Question Notes UI */
+  .note-box {
+    margin-top: 12px;
+    padding: 11px 13px;
+    background: rgba(14, 116, 144, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 8px;
+  }
+  .note-box-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .note-box-label {
+    font-size: 0.74rem;
+    font-weight: 800;
+    color: var(--accent);
+    letter-spacing: 0.4px;
+  }
+  .note-text {
+    font-size: 0.88rem;
+    color: var(--text);
+    white-space: pre-wrap;
+    word-break: break-word;
+    line-height: 1.45;
+  }
+  .note-editor {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .note-textarea {
+    width: 100%;
+    min-height: 78px;
+    resize: vertical;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--accent);
+    border-radius: 7px;
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 0.9rem;
+    line-height: 1.45;
+  }
+  .note-textarea:focus { outline: 2px solid rgba(56, 189, 248, 0.35); }
+  .note-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .note-actions-right { display: flex; gap: 6px; flex-wrap: wrap; }
+  .note-add-row {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+  }
+  .btn-note-toggle {
+    background: transparent;
+    color: var(--accent);
+    border: 1px dashed rgba(56, 189, 248, 0.5);
+    border-radius: 6px;
+    padding: 5px 10px;
+    min-height: 32px;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+  .notes-tab-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 380px;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+  .notes-tab-card {
+    background: var(--panel-alt);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .notes-tab-q {
+    font-size: 0.88rem;
+    font-weight: 700;
+    margin: 4px 0 6px;
+  }
+  .notes-tab-ans {
+    font-size: 0.8rem;
+    color: var(--green);
+    margin-bottom: 6px;
+  }
+
   .quiz-wrap { max-width: 980px; margin: 0 auto; padding: 22px 20px calc(92px + var(--safe-bottom)); }
   .q-card {
     background: var(--panel);
@@ -808,6 +989,17 @@
   .rev-choice.is-wrong-picked { background: var(--red-bg); border-color: var(--red); color: #fff; font-weight: 600; }
   .rev-choice.is-neutral { color: var(--muted); }
   .rev-badge { font-size: 0.72rem; font-weight: 800; white-space: nowrap; flex-shrink: 0; }
+  .app-version {
+    grid-column: 1 / -1;
+    text-align: center;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--muted);
+    opacity: 0.7;
+    letter-spacing: 0.4px;
+    padding: 16px 0 4px;
+    user-select: none;
+  }
   .review-exp { font-size: 0.84rem; color: var(--muted); padding-top: 4px; }
 
   /* ===== Tablet / iPad Portrait (<= 1024px) ===== */
@@ -926,6 +1118,7 @@
 
   const CHOICE_KEYS = ["A", "B", "C", "D"];
   const STORAGE_KEY = "atc_basics_study_stats_v1";
+  const APP_VERSION = "v1.4";
   const SCHEMA_VERSION = 2; // v2 = official module numbers 2..31
   const EOC_PASS = 70.0;
   const MAX_QUIZ_CAP = 150;
@@ -968,7 +1161,12 @@
       }
       return migrated;
     });
-    return { schemaVersion: SCHEMA_VERSION, question_stats: newQStats, sessions: newSessions };
+    const newNotes = {};
+    for (const [qid, val] of Object.entries(rawStats.notes || {})) {
+      const newId = shiftQidUp(qid);
+      if (BY_ID[newId]) newNotes[newId] = val;
+    }
+    return { schemaVersion: SCHEMA_VERSION, question_stats: newQStats, sessions: newSessions, notes: newNotes };
   }
 
   function loadStats() {
@@ -990,11 +1188,42 @@
             schemaVersion: SCHEMA_VERSION,
             question_stats: parsed.question_stats || {},
             sessions,
+            notes: parsed.notes && typeof parsed.notes === "object" ? parsed.notes : {},
           };
         }
       }
     } catch (_) {}
-    return { schemaVersion: SCHEMA_VERSION, question_stats: {}, sessions: [] };
+    return { schemaVersion: SCHEMA_VERSION, question_stats: {}, sessions: [], notes: {} };
+  }
+
+  function getNote(qid) {
+    const entry = STATS.notes ? STATS.notes[qid] : null;
+    if (!entry) return "";
+    return typeof entry === "string" ? entry : String(entry.text || "");
+  }
+
+  function setNote(qid, text) {
+    if (!STATS.notes || typeof STATS.notes !== "object") STATS.notes = {};
+    const trimmed = String(text || "").trim();
+    if (!trimmed) {
+      delete STATS.notes[qid];
+    } else {
+      STATS.notes[qid] = { text: trimmed, updatedAt: new Date().toISOString() };
+    }
+    saveStats();
+  }
+
+  function getNotesForModules(modList) {
+    const modSet = new Set(modList);
+    const out = [];
+    for (const [qid, entry] of Object.entries(STATS.notes || {})) {
+      const q = BY_ID[qid];
+      const text = typeof entry === "string" ? entry : String(entry?.text || "");
+      if (q && text.trim() && modSet.has(q.module)) {
+        out.push({ q, text: text.trim(), updatedAt: entry?.updatedAt || "" });
+      }
+    }
+    return out.sort((a, b) => a.q.module - b.q.module || a.q.id.localeCompare(b.q.id));
   }
 
   let STATS = loadStats();
@@ -1068,6 +1297,7 @@
       sel: r.origSelected,
       corr: r.origCorrect,
       ok: r.isCorrect,
+      bm: Boolean(r.bookmarked),
     }));
 
     let correct = 0;
@@ -1455,7 +1685,8 @@
   const setupState = {
     selectedModules: new Set([2, 3, 4, 5, 6, 7, 8, 9, 10]), // Official Modules 2-10
     collapsedBlocks: new Set(),
-    analyticsTab: "graph", // "graph" | "mastery" | "history"
+    analyticsTab: "graph", // "graph" | "mastery" | "history" | "notes"
+    editingNoteQid: null,
     settingsOpen: false,
     numQuestions: 25,
     mode: "study",
@@ -1499,7 +1730,9 @@
       currentIndex: 0,
       answers: {},
       locked: new Set(),
-      flagged: new Set(),
+      bookmarked: new Set(),
+      navOpen: false,
+      editingNote: false,
       startTime: Date.now(),
       endTime: null,
     };
@@ -1522,7 +1755,7 @@
         displaySel.every((v, i) => v === corr[i]);
       const origSelected = displaySel.map(di => sh.origIndices[di]).sort((a, b) => a - b);
       const origCorrect = q.answers.slice().sort((a, b) => a - b);
-      return { question: q, origSelected, origCorrect, isCorrect };
+      return { question: q, origSelected, origCorrect, isCorrect, bookmarked: s.bookmarked.has(idx) };
     });
 
     const savedAttempt = recordAttempt(s.config, results, elapsedSec);
@@ -1548,6 +1781,8 @@
     }
 
     const analytics = getScopedAnalytics(selMods);
+    const scopedNotes = getNotesForModules(selMods);
+    const totalNotesCount = Object.keys(STATS.notes || {}).length;
     const scopeLabel = formatModuleScope(selMods);
     const scopedWeakMods = getWeakModulesForScope(selSet);
     const scopedWeakBanked = countForModules(scopedWeakMods);
@@ -1616,7 +1851,7 @@
             </div>`;
         }).join("")}</div>`;
       }
-    } else {
+    } else if (setupState.analyticsTab === "history") {
       if (analytics.matchingAttempts.length === 0) {
         tabBodyHtml = `<div class="empty-state">No past attempts recorded for <strong>${esc(scopeLabel)}</strong> yet.</div>`;
       } else {
@@ -1650,6 +1885,48 @@
                 </div>
                 <button class="btn-xs accent" data-review-attempt="${esc(s.id)}">Review Answers →</button>
               </div>
+            </div>`;
+        }).join("")}</div>`;
+      }
+    } else {
+      // My Notes tab (scoped to selected modules)
+      if (selMods.length === 0) {
+        tabBodyHtml = `<div class="empty-state">Select one or more modules below to view your saved question notes.</div>`;
+      } else if (scopedNotes.length === 0) {
+        tabBodyHtml = `<div class="empty-state">No saved notes yet for <strong>${esc(scopeLabel)}</strong>. Add notes after answering questions in Study Mode or while reviewing any past attempt!</div>`;
+      } else {
+        tabBodyHtml = `<div class="notes-tab-list">${scopedNotes.map(({ q, text }) => {
+          const corrAns = q.answers.map(i => q.choices[i]).join("  |  ");
+          const isEditing = setupState.editingNoteQid === q.id;
+          return `
+            <div class="notes-tab-card">
+              <div class="review-meta">
+                <span class="review-tag">Module ${String(q.module).padStart(2, "0")} &bull; ${esc(q.topic)} [${esc(q.id)}]</span>
+                ${
+                  !isEditing
+                    ? `<button class="btn-xs" data-setup-edit-note="${esc(q.id)}" style="border:1px solid var(--border);">✎ Edit</button>`
+                    : ""
+                }
+              </div>
+              <div class="notes-tab-q">${esc(q.prompt)}</div>
+              <div class="notes-tab-ans">✓ ${esc(corrAns)}</div>
+              ${
+                isEditing
+                  ? `<div class="note-editor">
+                       <textarea class="note-textarea" id="setup-note-input" placeholder="Write your study note or mnemonic...">${esc(text)}</textarea>
+                       <div class="note-actions">
+                         <button class="btn-xs danger" data-setup-del-note="${esc(q.id)}">Delete Note</button>
+                         <div class="note-actions-right">
+                           <button class="btn-xs muted" id="setup-note-cancel">Cancel</button>
+                           <button class="btn-xs accent" data-setup-save-note="${esc(q.id)}">Save Note</button>
+                         </div>
+                       </div>
+                     </div>`
+                  : `<div class="note-box" style="margin-top:6px;">
+                       <div class="note-box-label" style="margin-bottom:4px;">MY NOTE</div>
+                       <div class="note-text">${esc(text)}</div>
+                     </div>`
+              }
             </div>`;
         }).join("")}</div>`;
       }
@@ -1725,7 +2002,7 @@
             <div class="modal-body">
               <div class="settings-group">
                 <h3>Backup &amp; Transfer Progress</h3>
-                <p>Export your recorded attempts, scores, and mastery stats to a JSON file to transfer between your phone, iPad, and laptop.</p>
+                <p>Export your recorded attempts, scores, mastery stats, and saved question notes to a JSON file to transfer between your phone, iPad, and laptop.</p>
                 <div class="settings-btn-row">
                   <button class="btn-outline" id="btn-export">Export Backup (.json)</button>
                   <button class="btn-outline" id="btn-import">Import Backup (.json)</button>
@@ -1741,7 +2018,10 @@
                     Reset Currently Selected Modules Only (${esc(scopeLabel)})
                   </button>
                   <button class="btn-danger-solid" id="btn-reset-all">
-                    Reset All Progress &amp; Attempt History (${STATS.sessions.length} Attempts)
+                    Reset All Scores &amp; Attempt History (${STATS.sessions.length} Attempts)
+                  </button>
+                  <button class="btn-outline" id="btn-clear-notes" style="color:#fca5a5;border-color:rgba(239,68,68,0.45);" ${totalNotesCount === 0 ? "disabled" : ""}>
+                    Clear All Saved Notes (${totalNotesCount} Note${totalNotesCount === 1 ? "" : "s"})
                   </button>
                 </div>
               </div>
@@ -1778,6 +2058,7 @@
                 <button class="tab-btn ${setupState.analyticsTab === "graph" ? "active" : ""}" data-tab="graph">Improvement Graph</button>
                 <button class="tab-btn ${setupState.analyticsTab === "mastery" ? "active" : ""}" data-tab="mastery">Module Mastery</button>
                 <button class="tab-btn ${setupState.analyticsTab === "history" ? "active" : ""}" data-tab="history">Past Attempts (${analytics.matchingAttempts.length})</button>
+                <button class="tab-btn ${setupState.analyticsTab === "notes" ? "active" : ""}" data-tab="notes">My Notes (${scopedNotes.length})</button>
               </div>
             </div>
 
@@ -1848,7 +2129,7 @@
               <input type="radio" name="mode" value="exam" ${setupState.mode === "exam" ? "checked" : ""} />
               <span>Exam Mode</span>
             </div>
-            <div class="mode-desc">Timed test, flag questions, graded at end (70% pass)</div>
+            <div class="mode-desc">Timed test, bookmark questions for review, graded at end (70% pass)</div>
           </label>
 
           <label class="chk-row">
@@ -1865,6 +2146,7 @@
               : ""
           }
         </aside>
+        <div class="app-version">${APP_VERSION}</div>
       </main>
 
       <div class="mobile-start-bar">
@@ -1917,7 +2199,12 @@
             const parsed = JSON.parse(String(reader.result));
             if (parsed && Array.isArray(parsed.sessions)) {
               STATS = parsed.schemaVersion === SCHEMA_VERSION
-                ? { schemaVersion: SCHEMA_VERSION, question_stats: parsed.question_stats || {}, sessions: parsed.sessions }
+                ? {
+                    schemaVersion: SCHEMA_VERSION,
+                    question_stats: parsed.question_stats || {},
+                    sessions: parsed.sessions,
+                    notes: parsed.notes && typeof parsed.notes === "object" ? parsed.notes : {},
+                  }
                 : migrateV1ToV2(parsed);
               saveStats();
               setupState.settingsOpen = false;
@@ -1943,19 +2230,63 @@
       });
 
       document.getElementById("btn-reset-all").addEventListener("click", () => {
-        if (confirm("Erase ALL saved accuracy stats, improvement graphs, and recorded attempts across all 5 blocks?")) {
-          STATS = { schemaVersion: SCHEMA_VERSION, question_stats: {}, sessions: [] };
+        if (confirm("Erase ALL saved accuracy stats, improvement graphs, and recorded attempts across all 5 blocks? (Your saved question notes will be kept.)")) {
+          STATS = { schemaVersion: SCHEMA_VERSION, question_stats: {}, sessions: [], notes: STATS.notes || {} };
           saveStats();
           setupState.settingsOpen = false;
           renderSetup(false);
         }
       });
+
+      const btnClearNotes = document.getElementById("btn-clear-notes");
+      if (btnClearNotes) {
+        btnClearNotes.addEventListener("click", () => {
+          if (confirm(`Delete all ${totalNotesCount} saved question note(s)?`)) {
+            STATS.notes = {};
+            saveStats();
+            setupState.editingNoteQid = null;
+            setupState.settingsOpen = false;
+            renderSetup(false);
+          }
+        });
+      }
     }
 
     // Wire Analytics Tabs & Attempt Review Triggers
     root.querySelectorAll("button[data-tab]").forEach(btn => {
       btn.addEventListener("click", () => {
         setupState.analyticsTab = btn.dataset.tab;
+        setupState.editingNoteQid = null;
+        renderSetup(true);
+      });
+    });
+
+    root.querySelectorAll("button[data-setup-edit-note]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        setupState.editingNoteQid = btn.dataset.setupEditNote;
+        renderSetup(true);
+        document.getElementById("setup-note-input")?.focus();
+      });
+    });
+    const setupCancelBtn = document.getElementById("setup-note-cancel");
+    if (setupCancelBtn) {
+      setupCancelBtn.addEventListener("click", () => {
+        setupState.editingNoteQid = null;
+        renderSetup(true);
+      });
+    }
+    root.querySelectorAll("button[data-setup-save-note]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const val = document.getElementById("setup-note-input")?.value || "";
+        setNote(btn.dataset.setupSaveNote, val);
+        setupState.editingNoteQid = null;
+        renderSetup(true);
+      });
+    });
+    root.querySelectorAll("button[data-setup-del-note]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        setNote(btn.dataset.setupDelNote, "");
+        setupState.editingNoteQid = null;
         renderSetup(true);
       });
     });
@@ -2165,17 +2496,87 @@
       const exactMatch =
         selSet.size === corrSet.size && Array.from(selSet).every(v => corrSet.has(v));
       const corrLetters = Array.from(corrSet).sort((a, b) => a - b).map(i => CHOICE_KEYS[i]).join(", ");
+      const existingNote = getNote(q.id);
+      let studyNoteHtml = "";
+      if (s.editingNote) {
+        studyNoteHtml = `
+          <div class="note-editor">
+            <textarea class="note-textarea" id="quiz-note-input" placeholder="Add a personal study note, mnemonic, or reminder (hidden during Exam Mode)...">${esc(existingNote)}</textarea>
+            <div class="note-actions">
+              ${existingNote ? `<button class="btn-xs danger" id="quiz-note-del">Delete Note</button>` : `<span></span>`}
+              <div class="note-actions-right">
+                <button class="btn-xs muted" id="quiz-note-cancel">Cancel</button>
+                <button class="btn-xs accent" id="quiz-note-save">Save Note</button>
+              </div>
+            </div>
+          </div>`;
+      } else if (existingNote) {
+        studyNoteHtml = `
+          <div class="note-box">
+            <div class="note-box-head">
+              <span class="note-box-label">📝 MY NOTE (HIDDEN IN EXAM MODE)</span>
+              <button class="btn-xs" id="quiz-note-edit" style="border:1px solid var(--border);">✎ Edit Note</button>
+            </div>
+            <div class="note-text">${esc(existingNote)}</div>
+          </div>`;
+      } else {
+        studyNoteHtml = `
+          <div class="note-add-row">
+            <button class="btn-note-toggle" id="quiz-note-edit">📝 + Add Personal Note</button>
+          </div>`;
+      }
+
       feedbackHtml = `
         <div class="feedback-card ${exactMatch ? "ok" : "bad"}">
           <div class="feedback-title" style="color:${exactMatch ? "var(--green)" : "var(--red)"}">
             ${exactMatch ? "✓ CORRECT" : `✗ INCORRECT — Correct Answer: ${corrLetters}`}
           </div>
           <div class="feedback-body">${esc(q.explanation)}</div>
+          ${studyNoteHtml}
         </div>`;
     }
 
     const isLast = idx === total - 1;
     const elapsed = (Date.now() - s.startTime) / 1000;
+    const answeredCount = Object.values(s.answers).filter(set => set && set.size > 0).length;
+    const bmIndices = Array.from(s.bookmarked).sort((a, b) => a - b);
+    const isBookmarked = s.bookmarked.has(idx);
+
+    let examNavHtml = "";
+    if (!isStudy) {
+      const gridHtml = s.navOpen
+        ? `<div class="q-nav-grid">${s.questions.map((_, qi) => {
+            const cls = [
+              "q-nav-dot",
+              qi === idx ? "current" : "",
+              s.answers[qi] && s.answers[qi].size > 0 ? "answered" : "",
+              s.bookmarked.has(qi) ? "bookmarked" : "",
+            ].filter(Boolean).join(" ");
+            return `<button class="${cls}" data-jump-q="${qi}" aria-label="Jump to question ${qi + 1}">${qi + 1}</button>`;
+          }).join("")}</div>`
+        : "";
+
+      examNavHtml = `
+        <div class="exam-nav-bar">
+          <div class="exam-nav-inner">
+            <div class="exam-nav-controls">
+              <div class="exam-nav-left">
+                <button class="btn-xs" id="btn-toggle-nav" style="border:1px solid var(--border);">
+                  ${s.navOpen ? "▲ Hide Navigator" : "▼ Question Navigator"} (${answeredCount}/${total} answered)
+                </button>
+              </div>
+              <div class="exam-nav-right">
+                ${
+                  bmIndices.length > 0
+                    ? `<button class="btn-bm-jump" id="btn-jump-bm">★ Jump to Bookmarked (${bmIndices.length})</button>`
+                    : `<span style="font-size:0.76rem;color:var(--muted);">No bookmarked questions</span>`
+                }
+              </div>
+            </div>
+            ${gridHtml}
+          </div>
+        </div>`;
+    }
 
     root.innerHTML = `
       <header class="quiz-topbar">
@@ -2192,6 +2593,7 @@
         </div>
       </header>
       <div class="progress-track"><div class="progress-fill" style="width:${pctDone}%"></div></div>
+      ${examNavHtml}
 
       <main class="quiz-wrap">
         <div class="q-card">
@@ -2200,15 +2602,11 @@
               <span class="q-topic">TOPIC: ${esc(q.topic.toUpperCase())} [${esc(q.id)}]</span>
               ${q.multi ? `<span class="pill multi">SELECT ALL THAT APPLY</span>` : ""}
             </div>
-            ${
-              !isStudy
-                ? `<button class="btn-xs" id="btn-flag" style="${
-                    s.flagged.has(idx)
-                      ? "background:var(--amber-bg);color:var(--amber);"
-                      : "color:var(--muted);"
-                  }">${s.flagged.has(idx) ? "★ Flagged" : "☆ Flag"}</button>`
-                : ""
-            }
+            <button class="btn-xs" id="btn-bookmark" style="${
+              isBookmarked
+                ? "background:var(--amber-bg);color:#fde68a;border:1px solid var(--amber);"
+                : "color:var(--muted);border:1px solid var(--border);"
+            }">${isBookmarked ? "★ Bookmarked" : "☆ Bookmark"}</button>
           </div>
           <div class="q-prompt">${esc(q.prompt)}</div>
         </div>
@@ -2216,15 +2614,16 @@
         <div class="choices">${choicesHtml}</div>
         ${checkHtml}
         ${feedbackHtml}
+        <div class="app-version">${APP_VERSION}</div>
       </main>
 
       <footer class="quiz-nav">
         ${
           !isStudy
             ? `<button class="btn-nav secondary" id="btn-prev" ${idx === 0 ? "disabled" : ""}>← Previous</button>`
-            : `<span class="nav-hint">Shortcuts: A–D or 1–4 to choose &bull; Enter for Check / Next</span>`
+            : `<span class="nav-hint">Shortcuts: A–D or 1–4 &bull; M to Bookmark &bull; Enter for Check / Next</span>`
         }
-        ${!isStudy ? `<span class="nav-hint">Shortcuts: A–D or 1–4 &bull; Arrows to navigate</span>` : ""}
+        ${!isStudy ? `<span class="nav-hint">Shortcuts: A–D or 1–4 &bull; M to Bookmark &bull; Arrows to navigate</span>` : ""}
         <button class="btn-nav ${isLast ? "finish" : ""}" id="btn-next" ${isStudy && !isLocked ? "disabled" : ""}>
           ${isLast ? "Submit & View Results →" : "Next Question →"}
         </button>
@@ -2249,11 +2648,70 @@
     const btnPrev = document.getElementById("btn-prev");
     if (btnPrev) btnPrev.addEventListener("click", handlePrev);
 
-    const btnFlag = document.getElementById("btn-flag");
-    if (btnFlag) {
-      btnFlag.addEventListener("click", () => {
-        if (s.flagged.has(idx)) s.flagged.delete(idx);
-        else s.flagged.add(idx);
+    const btnBookmark = document.getElementById("btn-bookmark");
+    if (btnBookmark) {
+      btnBookmark.addEventListener("click", () => {
+        if (s.bookmarked.has(idx)) s.bookmarked.delete(idx);
+        else s.bookmarked.add(idx);
+        renderQuiz(false);
+      });
+    }
+
+    const btnToggleNav = document.getElementById("btn-toggle-nav");
+    if (btnToggleNav) {
+      btnToggleNav.addEventListener("click", () => {
+        s.navOpen = !s.navOpen;
+        renderQuiz(false);
+      });
+    }
+
+    root.querySelectorAll("button[data-jump-q]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        s.currentIndex = Number(btn.dataset.jumpQ);
+        renderQuiz(true);
+      });
+    });
+
+    const btnJumpBm = document.getElementById("btn-jump-bm");
+    if (btnJumpBm) {
+      btnJumpBm.addEventListener("click", () => {
+        const sorted = Array.from(s.bookmarked).sort((a, b) => a - b);
+        if (!sorted.length) return;
+        const nextAfter = sorted.find(i => i > idx);
+        s.currentIndex = nextAfter !== undefined ? nextAfter : sorted[0];
+        renderQuiz(true);
+      });
+    }
+
+    const btnQuizNoteEdit = document.getElementById("quiz-note-edit");
+    if (btnQuizNoteEdit) {
+      btnQuizNoteEdit.addEventListener("click", () => {
+        s.editingNote = true;
+        renderQuiz(false);
+        document.getElementById("quiz-note-input")?.focus();
+      });
+    }
+    const btnQuizNoteCancel = document.getElementById("quiz-note-cancel");
+    if (btnQuizNoteCancel) {
+      btnQuizNoteCancel.addEventListener("click", () => {
+        s.editingNote = false;
+        renderQuiz(false);
+      });
+    }
+    const btnQuizNoteSave = document.getElementById("quiz-note-save");
+    if (btnQuizNoteSave) {
+      btnQuizNoteSave.addEventListener("click", () => {
+        const val = document.getElementById("quiz-note-input")?.value || "";
+        setNote(q.id, val);
+        s.editingNote = false;
+        renderQuiz(false);
+      });
+    }
+    const btnQuizNoteDel = document.getElementById("quiz-note-del");
+    if (btnQuizNoteDel) {
+      btnQuizNoteDel.addEventListener("click", () => {
+        setNote(q.id, "");
+        s.editingNote = false;
         renderQuiz(false);
       });
     }
@@ -2311,6 +2769,7 @@
     if (s.config.mode === "study" && !s.locked.has(idx)) return;
     if (idx < s.questions.length - 1) {
       s.currentIndex += 1;
+      s.editingNote = false;
       renderQuiz(true);
     } else {
       confirmFinish(s.config.mode === "study");
@@ -2322,9 +2781,13 @@
     if (!s) return;
     const answered = Object.values(s.answers).filter(set => set && set.size > 0).length;
     const unanswered = s.questions.length - answered;
+    const bmCount = s.bookmarked ? s.bookmarked.size : 0;
     if (!autoSubmit) {
-      const msg = unanswered > 0
-        ? `You have ${unanswered} unanswered question(s). Submit and grade anyway?`
+      const warnings = [];
+      if (unanswered > 0) warnings.push(`${unanswered} unanswered question(s)`);
+      if (s.config.mode === "exam" && bmCount > 0) warnings.push(`${bmCount} bookmarked question(s)`);
+      const msg = warnings.length > 0
+        ? `You still have ${warnings.join(" and ")}. Submit and grade anyway?`
         : "Submit your quiz and view results?";
       if (!confirm(msg)) return;
     }
@@ -2344,6 +2807,13 @@
     if (k in keyMap) {
       e.preventDefault();
       handleChoice(keyMap[k]);
+    } else if (k === "m") {
+      e.preventDefault();
+      const s = activeSession;
+      const idx = s.currentIndex;
+      if (s.bookmarked.has(idx)) s.bookmarked.delete(idx);
+      else s.bookmarked.add(idx);
+      renderQuiz(false);
     } else if (e.key === "Enter") {
       e.preventDefault();
       const s = activeSession;
@@ -2365,11 +2835,13 @@
 
   // --- UNIFIED RESULTS & PAST ATTEMPT REVIEW SCREEN ---
   function renderAttemptView(attempt, opts = {}) {
+    const prevY = opts.preserveScroll ? window.scrollY : 0;
     clearTimer();
     activeSession = null;
     const isJustFinished = Boolean(opts.isJustFinished);
     let activeFilter = opts.filter || (isJustFinished ? "missed" : "all");
     let drillMode = opts.drillMode || "study";
+    const editingNoteQid = opts.editingNoteQid || null;
 
     const items = Array.isArray(attempt.items) ? attempt.items : [];
     const hasDetails = items.length > 0;
@@ -2405,6 +2877,8 @@
 
     const missedCount = items.filter(it => !it.ok).length;
     const correctCount = items.filter(it => it.ok).length;
+    const bookmarkedCount = items.filter(it => Boolean(it.bm)).length;
+    const notedCount = items.filter(it => Boolean(getNote(it.qid))).length;
     if (activeFilter === "missed" && missedCount === 0) activeFilter = "all";
 
     const attemptMods = (attempt.selectedModules && attempt.selectedModules.length)
@@ -2500,6 +2974,8 @@
       .filter(({ it }) => {
         if (activeFilter === "missed") return !it.ok;
         if (activeFilter === "correct") return it.ok;
+        if (activeFilter === "bookmarked") return Boolean(it.bm);
+        if (activeFilter === "noted") return Boolean(getNote(it.qid));
         return true;
       });
 
@@ -2539,15 +3015,51 @@
             </div>`;
         }).join("");
 
+        const noteText = getNote(q.id);
+        const isEditingThisNote = editingNoteQid === q.id;
+        let revNoteHtml = "";
+        if (isEditingThisNote) {
+          revNoteHtml = `
+            <div class="note-editor">
+              <textarea class="note-textarea" id="rev-note-input" placeholder="Write a personal study note or mnemonic (hidden during Exam Mode)...">${esc(noteText)}</textarea>
+              <div class="note-actions">
+                ${noteText ? `<button class="btn-xs danger" data-rev-del-note="${esc(q.id)}">Delete Note</button>` : `<span></span>`}
+                <div class="note-actions-right">
+                  <button class="btn-xs muted" id="rev-note-cancel">Cancel</button>
+                  <button class="btn-xs accent" data-rev-save-note="${esc(q.id)}">Save Note</button>
+                </div>
+              </div>
+            </div>`;
+        } else if (noteText) {
+          revNoteHtml = `
+            <div class="note-box">
+              <div class="note-box-head">
+                <span class="note-box-label">📝 MY NOTE</span>
+                <button class="btn-xs" data-rev-edit-note="${esc(q.id)}" style="border:1px solid var(--border);">✎ Edit Note</button>
+              </div>
+              <div class="note-text">${esc(noteText)}</div>
+            </div>`;
+        } else {
+          revNoteHtml = `
+            <div class="note-add-row">
+              <button class="btn-note-toggle" data-rev-edit-note="${esc(q.id)}">📝 + Add Note</button>
+            </div>`;
+        }
+
         return `
           <div class="review-item ${it.ok ? "ok" : "bad"}">
             <div class="review-meta">
               <span class="review-tag">Q${qNum} &bull; Module ${String(q.module).padStart(2, "0")} &bull; ${esc(q.topic)} [${esc(q.id)}]${tag}</span>
-              <span class="pill ${it.ok ? "pass" : "fail"}">${it.ok ? "CORRECT" : (unanswered ? "UNANSWERED" : "INCORRECT")}</span>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                ${noteText ? `<span class="pill note">📝 NOTE</span>` : ""}
+                ${it.bm ? `<span class="pill bm">★ BOOKMARKED</span>` : ""}
+                <span class="pill ${it.ok ? "pass" : "fail"}">${it.ok ? "CORRECT" : (unanswered ? "UNANSWERED" : "INCORRECT")}</span>
+              </div>
             </div>
             <div class="review-prompt">${esc(q.prompt)}</div>
             <div class="review-choices">${choicesHtml}</div>
             <div class="review-exp"><strong>Explanation:</strong> ${esc(q.explanation)}</div>
+            ${revNoteHtml}
           </div>`;
       }).join("");
     }
@@ -2587,6 +3099,8 @@
                      <button class="tab-btn ${activeFilter === "all" ? "active" : ""}" data-rev-filter="all">All (${items.length})</button>
                      <button class="tab-btn ${activeFilter === "missed" ? "active" : ""}" data-rev-filter="missed">Missed (${missedCount})</button>
                      <button class="tab-btn ${activeFilter === "correct" ? "active" : ""}" data-rev-filter="correct">Correct (${correctCount})</button>
+                     <button class="tab-btn ${activeFilter === "bookmarked" ? "active" : ""}" data-rev-filter="bookmarked">★ Bookmarked (${bookmarkedCount})</button>
+                     <button class="tab-btn ${activeFilter === "noted" ? "active" : ""}" data-rev-filter="noted">📝 Noted (${notedCount})</button>
                    </div>`
                 : ""
             }
@@ -2601,6 +3115,7 @@
                </div>`
             : ""
         }
+        <div class="app-version">${APP_VERSION}</div>
       </main>
     `;
 
@@ -2691,7 +3206,65 @@
       });
     }
 
-    if (!opts.filter) scrollTop();
+    root.querySelectorAll("button[data-rev-edit-note]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        renderAttemptView(attempt, {
+          isJustFinished,
+          filter: activeFilter,
+          drillMode,
+          drillCount,
+          editingNoteQid: btn.dataset.revEditNote,
+          preserveScroll: true,
+        });
+        document.getElementById("rev-note-input")?.focus();
+      });
+    });
+
+    const revCancel = document.getElementById("rev-note-cancel");
+    if (revCancel) {
+      revCancel.addEventListener("click", () => {
+        renderAttemptView(attempt, {
+          isJustFinished,
+          filter: activeFilter,
+          drillMode,
+          drillCount,
+          editingNoteQid: null,
+          preserveScroll: true,
+        });
+      });
+    }
+
+    root.querySelectorAll("button[data-rev-save-note]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const val = document.getElementById("rev-note-input")?.value || "";
+        setNote(btn.dataset.revSaveNote, val);
+        renderAttemptView(attempt, {
+          isJustFinished,
+          filter: activeFilter,
+          drillMode,
+          drillCount,
+          editingNoteQid: null,
+          preserveScroll: true,
+        });
+      });
+    });
+
+    root.querySelectorAll("button[data-rev-del-note]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        setNote(btn.dataset.revDelNote, "");
+        renderAttemptView(attempt, {
+          isJustFinished,
+          filter: activeFilter,
+          drillMode,
+          drillCount,
+          editingNoteQid: null,
+          preserveScroll: true,
+        });
+      });
+    });
+
+    if (opts.preserveScroll) window.scrollTo(0, prevY);
+    else if (!opts.filter) scrollTop();
   }
 
   renderSetup(false);
