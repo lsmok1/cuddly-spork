@@ -175,6 +175,47 @@
     background: var(--accent-dark);
     color: #fff;
   }
+  .mode-filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .mode-filter-pills {
+    display: inline-flex;
+    gap: 4px;
+    background: var(--bg);
+    padding: 3px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+  }
+  .mf-btn {
+    background: transparent;
+    color: var(--muted);
+    border-radius: 5px;
+    padding: 4px 10px;
+    min-height: 28px;
+    font-size: 0.74rem;
+    font-weight: 700;
+  }
+  .mf-btn.active {
+    background: var(--panel-alt);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .mf-btn.active.exam { background: rgba(245, 158, 11, 0.2); color: #fde68a; border: 1px solid var(--amber); }
+  .mf-btn.active.study { background: rgba(56, 189, 248, 0.2); color: #bae6fd; border: 1px solid var(--accent); }
+  .legend-line {
+    display: inline-block;
+    width: 18px;
+    height: 0;
+    vertical-align: middle;
+    margin-right: 5px;
+  }
+  .legend-line.exam { border-top: 3px solid #f59e0b; }
+  .legend-line.study { border-top: 2.5px dashed #38bdf8; }
 
   .kpi-grid {
     display: grid;
@@ -1118,7 +1159,7 @@
 
   const CHOICE_KEYS = ["A", "B", "C", "D"];
   const STORAGE_KEY = "atc_basics_study_stats_v1";
-  const APP_VERSION = "v1.4.1"; // Versioning: small changes -> 1.4.x, bigger changes -> 1.x.0
+  const APP_VERSION = "v1.5.0"; // Versioning: small changes -> 1.x.y, bigger changes -> 1.x.0
   const UI_PREFS_KEY = "atc_basics_ui_prefs_v1";
   const SCHEMA_VERSION = 2; // v2 = official module numbers 2..31
   const EOC_PASS = 70.0;
@@ -1421,6 +1462,33 @@
     return ranges.length <= 4 ? `Modules ${ranges.join(", ")}` : `${modList.length} Selected Modules`;
   }
 
+  function summarizeSeries(list) {
+    let trendDelta = null;
+    let bestPct = null;
+    let avgPct = null;
+    let passCount = 0;
+
+    if (list.length > 0) {
+      const pcts = list.map(a => a.scopedPercent);
+      bestPct = Math.max(...pcts);
+      avgPct = pcts.reduce((sum, v) => sum + v, 0) / pcts.length;
+      passCount = pcts.filter(v => v >= EOC_PASS).length;
+
+      if (pcts.length >= 2) {
+        if (pcts.length <= 3) {
+          trendDelta = pcts[pcts.length - 1] - pcts[0];
+        } else {
+          const half = Math.floor(pcts.length / 2);
+          const firstAvg = pcts.slice(0, half).reduce((a, b) => a + b, 0) / half;
+          const lastSlice = pcts.slice(-half);
+          const lastAvg = lastSlice.reduce((a, b) => a + b, 0) / lastSlice.length;
+          trendDelta = lastAvg - firstAvg;
+        }
+      }
+    }
+    return { count: list.length, avgPct, bestPct, passCount, trendDelta };
+  }
+
   function getScopedAnalytics(selectedModules) {
     const selSet = new Set(selectedModules);
     let totalAttempts = 0;
@@ -1467,29 +1535,24 @@
       }
     }
 
-    let trendDelta = null;
-    let bestPct = null;
-    let avgPct = null;
-    let passCount = 0;
+    const examAttempts = matchingAttempts.filter(a => a.session.mode === "exam");
+    const studyAttempts = matchingAttempts.filter(a => a.session.mode !== "exam");
 
-    if (matchingAttempts.length > 0) {
-      const pcts = matchingAttempts.map(a => a.scopedPercent);
-      bestPct = Math.max(...pcts);
-      avgPct = pcts.reduce((sum, v) => sum + v, 0) / pcts.length;
-      passCount = pcts.filter(v => v >= EOC_PASS).length;
+    const allStats = summarizeSeries(matchingAttempts);
+    const examStats = summarizeSeries(examAttempts);
+    const studyStats = summarizeSeries(studyAttempts);
 
-      if (pcts.length >= 2) {
-        if (pcts.length <= 3) {
-          trendDelta = pcts[pcts.length - 1] - pcts[0];
-        } else {
-          const half = Math.floor(pcts.length / 2);
-          const firstAvg = pcts.slice(0, half).reduce((a, b) => a + b, 0) / half;
-          const lastSlice = pcts.slice(-half);
-          const lastAvg = lastSlice.reduce((a, b) => a + b, 0) / lastSlice.length;
-          trendDelta = lastAvg - firstAvg;
-        }
+    // Exam Pacing: weighted average seconds per question across matching Exam attempts
+    let examSecTotal = 0;
+    let examQTotal = 0;
+    for (const a of examAttempts) {
+      const s = a.session;
+      if (s.total > 0 && typeof s.elapsedSec === "number" && s.elapsedSec >= 0) {
+        examSecTotal += s.elapsedSec;
+        examQTotal += s.total;
       }
     }
+    const examAvgSecPerQ = examQTotal > 0 ? examSecTotal / examQTotal : null;
 
     return {
       totalAttempts,
@@ -1498,10 +1561,16 @@
       seenQuestions,
       totalBanked,
       matchingAttempts,
-      bestPct,
-      avgPct,
-      passCount,
-      trendDelta,
+      examAttempts,
+      studyAttempts,
+      allStats,
+      examStats,
+      studyStats,
+      examAvgSecPerQ,
+      bestPct: allStats.bestPct,
+      avgPct: allStats.avgPct,
+      passCount: allStats.passCount,
+      trendDelta: allStats.trendDelta,
     };
   }
 
@@ -1522,6 +1591,14 @@
     const rem = s % 60;
     const pad = n => String(n).padStart(2, "0");
     return h > 0 ? `${h}:${pad(m)}:${pad(rem)}` : `${pad(m)}:${pad(rem)}`;
+  }
+
+  function formatPace(secPerQ) {
+    if (secPerQ === null || secPerQ === undefined || !isFinite(secPerQ)) return "—";
+    if (secPerQ < 60) return `${secPerQ.toFixed(1)}s / Q`;
+    const m = Math.floor(secPerQ / 60);
+    const s = Math.round(secPerQ % 60);
+    return `${m}m ${String(s).padStart(2, "0")}s / Q`;
   }
 
   function formatDateTime(iso) {
@@ -1562,27 +1639,50 @@
   }
 
   function buildQuizQuestions(cfg) {
+    const uniqueMods = Array.from(new Set(cfg.selectedModules))
+      .filter(m => (BY_MODULE[m] || []).length > 0)
+      .sort((a, b) => a - b);
     const pool = [];
-    for (const m of Array.from(new Set(cfg.selectedModules)).sort((a, b) => a - b)) {
-      pool.push(...(BY_MODULE[m] || []));
-    }
+    for (const m of uniqueMods) pool.push(...BY_MODULE[m]);
     if (!pool.length) return [];
-    const target = Math.min(cfg.numQuestions, pool.length);
+
+    const target = Math.min(Math.max(1, cfg.numQuestions), pool.length);
     const missedIds = getMissedIds();
     const seenIds = getSeenIds();
     const priorityIds = new Set(cfg.priorityQuestionIds || []);
 
+    const rankTier = q => {
+      if (priorityIds.has(q.id)) return 0;
+      if (missedIds.has(q.id)) return 1;
+      if (!seenIds.has(q.id)) return 2;
+      return 3;
+    };
+
     if (cfg.isWeaknessDrill || cfg.prioritizeWeakOrUnseen) {
-      const t1 = shuffle(pool.filter(q => priorityIds.has(q.id)));
-      const t2 = shuffle(pool.filter(q => !priorityIds.has(q.id) && missedIds.has(q.id)));
-      const t3 = shuffle(pool.filter(q => !priorityIds.has(q.id) && !missedIds.has(q.id) && !seenIds.has(q.id)));
-      const t4 = shuffle(pool.filter(q => !priorityIds.has(q.id) && !missedIds.has(q.id) && seenIds.has(q.id)));
-      return shuffle([...t1, ...t2, ...t3, ...t4].slice(0, target));
+      const chosen = [];
+      const chosenIds = new Set();
+
+      // Guarantee at least 1 highest-priority question per selected module when target permits
+      if (!cfg.isWeaknessDrill && target >= uniqueMods.length) {
+        for (const m of shuffle(uniqueMods)) {
+          const modQs = shuffle(BY_MODULE[m]).sort((a, b) => rankTier(a) - rankTier(b));
+          if (modQs.length) {
+            chosen.push(modQs[0]);
+            chosenIds.add(modQs[0].id);
+          }
+        }
+      }
+
+      const rem = pool.filter(q => !chosenIds.has(q.id));
+      const t1 = shuffle(rem.filter(q => priorityIds.has(q.id)));
+      const t2 = shuffle(rem.filter(q => !priorityIds.has(q.id) && missedIds.has(q.id)));
+      const t3 = shuffle(rem.filter(q => !priorityIds.has(q.id) && !missedIds.has(q.id) && !seenIds.has(q.id)));
+      const t4 = shuffle(rem.filter(q => !priorityIds.has(q.id) && !missedIds.has(q.id) && seenIds.has(q.id)));
+      const needed = target - chosen.length;
+      return shuffle([...chosen, ...[...t1, ...t2, ...t3, ...t4].slice(0, needed)]);
     }
 
-    let buckets = Array.from(new Set(cfg.selectedModules))
-      .map(m => shuffle(BY_MODULE[m] || []))
-      .filter(b => b.length > 0);
+    let buckets = uniqueMods.map(m => shuffle(BY_MODULE[m]));
     buckets = shuffle(buckets);
     const selected = [];
     while (selected.length < target && buckets.length) {
@@ -1597,7 +1697,7 @@
   }
 
   // --- SVG Score Improvement Chart Builder ---
-  function buildImprovementChartSvg(attempts) {
+  function buildImprovementChartSvg(attempts, modeFilter = "all") {
     const W = 680, H = 225;
     const padL = 44, padR = 22, padT = 18, padB = 38;
     const plotW = W - padL - padR;
@@ -1624,14 +1724,23 @@
     const pts = attempts.map((a, i) => ({
       x: xFor(i),
       y: yFor(a.scopedPercent),
+      isExam: a.session.mode === "exam",
       a,
       idx: i,
     }));
 
-    const linePath = pts.map((p, i) => `${i === 0 ? "M" : "L"}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
-    const areaPath = n >= 2
-      ? `${linePath} L${pts[n - 1].x.toFixed(1)},${yFor(0).toFixed(1)} L${pts[0].x.toFixed(1)},${yFor(0).toFixed(1)} Z`
+    const examPts = pts.filter(p => p.isExam);
+    const studyPts = pts.filter(p => !p.isExam);
+
+    const makePath = list => list.map((p, i) => `${i === 0 ? "M" : "L"}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+    const makeArea = (list, line) => list.length >= 2
+      ? `${line} L${list[list.length - 1].x.toFixed(1)},${yFor(0).toFixed(1)} L${list[0].x.toFixed(1)},${yFor(0).toFixed(1)} Z`
       : "";
+
+    const examLine = examPts.length >= 2 ? makePath(examPts) : "";
+    const studyLine = studyPts.length >= 2 ? makePath(studyPts) : "";
+    const examArea = modeFilter !== "study" ? makeArea(examPts, examLine) : "";
+    const studyArea = modeFilter === "study" ? makeArea(studyPts, studyLine) : "";
 
     const step = Math.max(1, Math.ceil(n / 8));
     let xLabels = "";
@@ -1648,34 +1757,47 @@
     pts.forEach((p, i) => {
       const pct = p.a.scopedPercent;
       const fill = pct >= EOC_PASS ? "#22c55e" : "#ef4444";
-      const ring = p.a.session.isWeaknessDrill ? "#a855f7" : "#0f172a";
-      const tooltip = `Attempt #${i + 1} (${formatDateTime(p.a.session.timestamp)}): ${pct.toFixed(1)}% (${p.a.scopedCorrect}/${p.a.scopedTotal}) — Click to review`;
+      const ring = p.a.session.isWeaknessDrill
+        ? "#a855f7"
+        : (p.isExam ? "#f59e0b" : "#38bdf8");
+      const modeTag = p.isExam ? "EXAM" : "STUDY";
+      const paceStr = p.isExam && p.a.session.total > 0 && p.a.session.elapsedSec >= 0
+        ? ` • ${formatPace(p.a.session.elapsedSec / p.a.session.total)}`
+        : "";
+      const tooltip = `Attempt #${i + 1} [${modeTag}] (${formatDateTime(p.a.session.timestamp)}): ${pct.toFixed(1)}% (${p.a.scopedCorrect}/${p.a.scopedTotal})${paceStr} — Click to review`;
       const showLabel = n <= 12 || i === n - 1 || i === 0;
       const lblY = p.y < padT + 20 ? p.y + 18 : p.y - 11;
+      const r = p.isExam ? (n > 25 ? 5 : 6.5) : (n > 25 ? 4 : 5.2);
       dots += `
         <g class="chart-dot" data-review-attempt="${esc(p.a.session.id)}">
           <title>${esc(tooltip)}</title>
           <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="13" fill="transparent" />
-          <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${n > 25 ? 4.5 : 6}" fill="${fill}" stroke="${ring}" stroke-width="2.2" />
+          <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r}" fill="${fill}" stroke="${ring}" stroke-width="${p.isExam ? 2.6 : 2}" />
           ${
             showLabel
-              ? `<text x="${p.x.toFixed(1)}" y="${lblY.toFixed(1)}" text-anchor="middle" fill="#f1f5f9" font-size="10" font-weight="700">${Math.round(pct)}%</text>`
+              ? `<text x="${p.x.toFixed(1)}" y="${lblY.toFixed(1)}" text-anchor="middle" fill="${p.isExam ? "#fde68a" : "#e2e8f0"}" font-size="10" font-weight="700">${Math.round(pct)}%</text>`
               : ""
           }
         </g>`;
     });
 
     return `
-      <svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Score improvement chart across attempts">
+      <svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Score improvement chart across Exam and Study attempts">
         <defs>
-          <linearGradient id="scoreGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.32" />
+          <linearGradient id="examGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.24" />
+            <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.02" />
+          </linearGradient>
+          <linearGradient id="studyGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.24" />
             <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.02" />
           </linearGradient>
         </defs>
         ${gridLines}
-        ${areaPath ? `<path d="${areaPath}" fill="url(#scoreGrad)" />` : ""}
-        ${n >= 2 ? `<path d="${linePath}" fill="none" stroke="#38bdf8" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />` : ""}
+        ${studyArea ? `<path d="${studyArea}" fill="url(#studyGrad)" />` : ""}
+        ${examArea ? `<path d="${examArea}" fill="url(#examGrad)" />` : ""}
+        ${studyLine ? `<path d="${studyLine}" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-dasharray="5,4" stroke-linecap="round" stroke-linejoin="round" opacity="0.9" />` : ""}
+        ${examLine ? `<path d="${examLine}" fill="none" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />` : ""}
         ${xLabels}
         ${dots}
       </svg>`;
@@ -1709,6 +1831,7 @@
     selectedModules: new Set([2, 3, 4, 5, 6, 7, 8, 9, 10]), // Official Modules 2-10
     collapsedBlocks: loadCollapsedBlocks(),
     analyticsTab: "graph", // "graph" | "mastery" | "history" | "notes"
+    modeFilter: "all", // "all" | "exam" | "study"
     editingNoteQid: null,
     settingsOpen: false,
     numQuestions: 25,
@@ -1796,11 +1919,12 @@
     const selSet = new Set(selMods);
     const avail = countForModules(selMods);
     const maxAllowed = avail > 0 ? Math.min(MAX_QUIZ_CAP, avail) : 0;
+    const minAllowed = avail > 0 ? Math.min(selMods.length, maxAllowed) : 0;
     if (avail === 0) {
       setupState.numQuestions = 0;
     } else {
       if (setupState.numQuestions > maxAllowed) setupState.numQuestions = maxAllowed;
-      if (setupState.numQuestions < 1) setupState.numQuestions = Math.min(25, maxAllowed);
+      if (setupState.numQuestions < minAllowed) setupState.numQuestions = Math.max(minAllowed, Math.min(25, maxAllowed));
     }
 
     const analytics = getScopedAnalytics(selMods);
@@ -1811,36 +1935,99 @@
     const scopedWeakBanked = countForModules(scopedWeakMods);
     const m2to10Count = countForModules([2, 3, 4, 5, 6, 7, 8, 9, 10]);
 
-    const accText = analytics.accuracyPct !== null ? `${analytics.accuracyPct.toFixed(1)}%` : "—";
-    const accColor = analytics.accuracyPct === null
-      ? "var(--muted)"
-      : (analytics.accuracyPct >= 70 ? "var(--green)" : "var(--amber)");
+    const mf = setupState.modeFilter;
+    const filteredAttempts = mf === "exam"
+      ? analytics.examAttempts
+      : (mf === "study" ? analytics.studyAttempts : analytics.matchingAttempts);
 
-    let trendText = "—", trendColor = "var(--muted)", trendSub = "Need 2+ attempts";
-    if (analytics.trendDelta !== null) {
-      const sign = analytics.trendDelta > 0 ? "+" : "";
-      trendText = `${sign}${analytics.trendDelta.toFixed(1)}%`;
-      trendColor = analytics.trendDelta > 0.5 ? "var(--green)" : (analytics.trendDelta < -0.5 ? "var(--red)" : "var(--accent)");
-      trendSub = analytics.matchingAttempts.length <= 3 ? "Latest vs 1st" : "Recent vs earlier";
+    const ex = analytics.examStats;
+    const st = analytics.studyStats;
+
+    const fmtTrend = (statsObj, unitLabel) => {
+      if (statsObj.trendDelta === null) return { text: "—", color: "var(--muted)", sub: `Need 2+ ${unitLabel}` };
+      const sign = statsObj.trendDelta > 0 ? "+" : "";
+      const color = statsObj.trendDelta > 0.5 ? "var(--green)" : (statsObj.trendDelta < -0.5 ? "var(--red)" : "var(--accent)");
+      const bestStr = statsObj.bestPct !== null ? `Best ${statsObj.bestPct.toFixed(0)}%` : "";
+      return { text: `${sign}${statsObj.trendDelta.toFixed(1)}%`, color, sub: bestStr || "Trend" };
+    };
+
+    const examTrend = fmtTrend(ex, "exams");
+    const studyTrend = fmtTrend(st, "study");
+
+    const examAvgText = ex.avgPct !== null ? `${ex.avgPct.toFixed(1)}%` : "—";
+    const examAvgColor = ex.avgPct === null ? "var(--muted)" : (ex.avgPct >= 70 ? "var(--green)" : "var(--red)");
+    const studyAvgText = st.avgPct !== null ? `${st.avgPct.toFixed(1)}%` : "—";
+    const studyAvgColor = st.avgPct === null ? "var(--muted)" : (st.avgPct >= 70 ? "var(--accent)" : "var(--amber)");
+    const paceText = formatPace(analytics.examAvgSecPerQ);
+    const coveragePct = analytics.totalBanked ? `${Math.round((analytics.seenQuestions / analytics.totalBanked) * 100)}%` : "—";
+
+    let kpiBoxesHtml = "";
+    if (mf === "study") {
+      kpiBoxesHtml = `
+        <div class="kpi-box">
+          <div class="k-lbl">STUDY PRACTICE</div>
+          <div class="k-val" style="color:${studyAvgColor}">${studyAvgText}</div>
+          <div class="k-sub">${st.count} study session${st.count === 1 ? "" : "s"}</div>
+        </div>
+        <div class="kpi-box">
+          <div class="k-lbl">STUDY TREND</div>
+          <div class="k-val" style="color:${studyTrend.color}">${studyTrend.text}</div>
+          <div class="k-sub">${studyTrend.sub}</div>
+        </div>
+        <div class="kpi-box">
+          <div class="k-lbl">BANK COVERAGE</div>
+          <div class="k-val" style="color:var(--accent)">${coveragePct}</div>
+          <div class="k-sub">${analytics.seenQuestions}/${analytics.totalBanked} Qs seen</div>
+        </div>
+        <div class="kpi-box">
+          <div class="k-lbl">EXAM READINESS</div>
+          <div class="k-val" style="color:${examAvgColor}">${examAvgText}</div>
+          <div class="k-sub">${ex.passCount}/${ex.count} exams &ge;70%</div>
+        </div>`;
+    } else {
+      kpiBoxesHtml = `
+        <div class="kpi-box">
+          <div class="k-lbl">EXAM READINESS</div>
+          <div class="k-val" style="color:${examAvgColor}">${examAvgText}</div>
+          <div class="k-sub">${ex.count > 0 ? `${ex.passCount}/${ex.count} passed (&ge;70%)` : "No Exam Mode yet"}</div>
+        </div>
+        <div class="kpi-box">
+          <div class="k-lbl">EXAM TREND</div>
+          <div class="k-val" style="color:${examTrend.color}">${examTrend.text}</div>
+          <div class="k-sub">${ex.bestPct !== null ? `Best Exam: ${ex.bestPct.toFixed(0)}%` : examTrend.sub}</div>
+        </div>
+        <div class="kpi-box">
+          <div class="k-lbl">EXAM PACING</div>
+          <div class="k-val" style="color:var(--amber)">${paceText}</div>
+          <div class="k-sub">${ex.count > 0 ? "Avg time per question" : "Timed in Exam Mode"}</div>
+        </div>
+        <div class="kpi-box">
+          <div class="k-lbl">${mf === "exam" ? "BANK COVERAGE" : "STUDY PRACTICE"}</div>
+          <div class="k-val" style="color:${mf === "exam" ? "var(--accent)" : studyAvgColor}">${mf === "exam" ? coveragePct : studyAvgText}</div>
+          <div class="k-sub">${mf === "exam" ? `${analytics.seenQuestions}/${analytics.totalBanked} Qs seen` : `${st.count} study &bull; ${coveragePct} seen`}</div>
+        </div>`;
     }
 
     let tabBodyHtml = "";
     if (setupState.analyticsTab === "graph") {
       if (selMods.length === 0) {
         tabBodyHtml = `<div class="empty-state">Select one or more modules below to view your improvement graph and stats for those modules.</div>`;
-      } else if (analytics.matchingAttempts.length === 0) {
-        tabBodyHtml = `<div class="empty-state">No recorded attempts yet for <strong>${esc(scopeLabel)}</strong>. Complete a quiz to start plotting your improvement curve!</div>`;
+      } else if (filteredAttempts.length === 0) {
+        const modeWord = mf === "exam" ? "Exam Mode" : (mf === "study" ? "Study Mode" : "");
+        tabBodyHtml = `<div class="empty-state">No recorded ${modeWord ? `<strong>${modeWord}</strong> ` : ""}attempts yet for <strong>${esc(scopeLabel)}</strong>. Complete a quiz to start plotting your improvement curve!</div>`;
       } else {
         tabBodyHtml = `
           <div class="chart-wrap">
-            ${buildImprovementChartSvg(analytics.matchingAttempts)}
+            ${buildImprovementChartSvg(filteredAttempts, mf)}
             <div class="chart-legend">
               <div class="legend-items">
+                ${mf !== "study" ? `<span><span class="legend-line exam"></span>Exam Mode</span>` : ""}
+                ${mf !== "exam" ? `<span><span class="legend-line study"></span>Study Mode</span>` : ""}
                 <span><span class="legend-dot" style="background:var(--green)"></span>&ge;70% Pass</span>
-                <span><span class="legend-dot" style="background:var(--red)"></span>&lt;70% Below EOC</span>
-                <span><span class="legend-dot" style="background:var(--purple)"></span>Weakness Drill Ring</span>
+                <span><span class="legend-dot" style="background:var(--red)"></span>&lt;70%</span>
+                <span><span class="legend-dot" style="background:var(--purple)"></span>Drill Ring</span>
               </div>
-              <span>Tap any point to review that attempt's answers</span>
+              <span>Tap any point to review answers</span>
             </div>
           </div>`;
       }
@@ -1875,22 +2062,25 @@
         }).join("")}</div>`;
       }
     } else if (setupState.analyticsTab === "history") {
-      if (analytics.matchingAttempts.length === 0) {
-        tabBodyHtml = `<div class="empty-state">No past attempts recorded for <strong>${esc(scopeLabel)}</strong> yet.</div>`;
+      if (filteredAttempts.length === 0) {
+        const modeWord = mf === "exam" ? "Exam Mode " : (mf === "study" ? "Study Mode " : "");
+        tabBodyHtml = `<div class="empty-state">No past ${modeWord}attempts recorded for <strong>${esc(scopeLabel)}</strong> yet.</div>`;
       } else {
-        const reversed = analytics.matchingAttempts.slice().reverse();
+        const reversed = filteredAttempts.slice().reverse();
         tabBodyHtml = `<div class="attempt-list">${reversed.map((item, rIdx) => {
-          const attNum = analytics.matchingAttempts.length - rIdx;
+          const attNum = filteredAttempts.length - rIdx;
           const s = item.session;
           const pass = item.scopedPercent >= EOC_PASS;
+          const isExamAtt = s.mode === "exam";
           const modeCls = s.isWeaknessDrill ? "drill" : (s.mode === "study" ? "study" : "exam");
-          const modeTxt = s.isWeaknessDrill ? "WEAKNESS DRILL" : (s.mode === "study" ? "STUDY" : "EXAM");
+          const modeTxt = s.isWeaknessDrill ? (isExamAtt ? "EXAM DRILL" : "STUDY DRILL") : (s.mode === "study" ? "STUDY" : "EXAM");
           const modSummary = s.selectedModules && s.selectedModules.length
             ? formatModuleScope(s.selectedModules)
             : "Legacy Attempt";
+          const paceTag = isExamAtt && s.total > 0 ? ` &bull; ${formatPace(s.elapsedSec / s.total)}` : "";
           const overallSub = item.isPartialScope
-            ? `Selected: ${item.scopedCorrect}/${item.scopedTotal} &bull; Full Quiz: ${s.percent.toFixed(0)}% (${s.correct}/${s.total})`
-            : `${item.scopedCorrect}/${item.scopedTotal} correct &bull; ${formatDuration(s.elapsedSec)}`;
+            ? `Selected: ${item.scopedCorrect}/${item.scopedTotal} &bull; Full: ${s.percent.toFixed(0)}% (${s.correct}/${s.total})${paceTag}`
+            : `${item.scopedCorrect}/${item.scopedTotal} correct &bull; ${formatDuration(s.elapsedSec)}${paceTag}`;
           return `
             <div class="attempt-row">
               <div class="attempt-left">
@@ -2003,13 +2193,13 @@
     }
 
     const qCountLabel = avail > 0
-      ? `Number of Questions (up to ${maxAllowed}${avail > MAX_QUIZ_CAP ? ` of ${avail} banked` : ""})`
+      ? `Number of Questions (${minAllowed}–${maxAllowed}${avail > MAX_QUIZ_CAP ? ` of ${avail} banked` : ""} • min 1/module)`
       : "Number of Questions (select modules below)";
 
     const presetButtonsHtml = [10, 25, 50, 100, 150]
       .map(v => {
-        const disabled = avail < v ? "disabled" : "";
-        const active = avail >= v && setupState.numQuestions === v ? "active" : "";
+        const disabled = (avail < v || v < minAllowed) ? "disabled" : "";
+        const active = avail >= v && v >= minAllowed && setupState.numQuestions === v ? "active" : "";
         return `<button class="preset-btn ${active}" data-preset="${v}" ${disabled}>${v}</button>`;
       })
       .join("");
@@ -2063,8 +2253,8 @@
         <div class="header-right">
           <div class="stat-badges">
             <div class="stat-badge"><div class="lbl">SELECTED BANK</div><div class="val" style="color:var(--accent)">${avail} Qs</div></div>
-            <div class="stat-badge"><div class="lbl">SELECTED ACC</div><div class="val" style="color:${accColor}">${accText}</div></div>
-            <div class="stat-badge"><div class="lbl">ATTEMPTS</div><div class="val">${analytics.matchingAttempts.length}</div></div>
+            <div class="stat-badge"><div class="lbl">EXAM AVG</div><div class="val" style="color:${examAvgColor}">${examAvgText}</div></div>
+            <div class="stat-badge"><div class="lbl">EXAMS / STUDY</div><div class="val">${ex.count}E &bull; ${st.count}S</div></div>
           </div>
           <button class="btn-settings" id="btn-open-settings" aria-label="Open Settings">⚙ Settings</button>
         </div>
@@ -2081,32 +2271,22 @@
               <div class="tab-bar">
                 <button class="tab-btn ${setupState.analyticsTab === "graph" ? "active" : ""}" data-tab="graph">Improvement Graph</button>
                 <button class="tab-btn ${setupState.analyticsTab === "mastery" ? "active" : ""}" data-tab="mastery">Module Mastery</button>
-                <button class="tab-btn ${setupState.analyticsTab === "history" ? "active" : ""}" data-tab="history">Past Attempts (${analytics.matchingAttempts.length})</button>
+                <button class="tab-btn ${setupState.analyticsTab === "history" ? "active" : ""}" data-tab="history">Past Attempts (${filteredAttempts.length})</button>
                 <button class="tab-btn ${setupState.analyticsTab === "notes" ? "active" : ""}" data-tab="notes">My Notes (${scopedNotes.length})</button>
               </div>
             </div>
 
+            <div class="mode-filter-row">
+              <div class="mode-filter-pills" role="group" aria-label="Filter analytics by mode">
+                <button class="mf-btn ${mf === "all" ? "active" : ""}" data-mode-filter="all">All (${analytics.matchingAttempts.length})</button>
+                <button class="mf-btn exam ${mf === "exam" ? "active" : ""}" data-mode-filter="exam">Exam Only (${ex.count})</button>
+                <button class="mf-btn study ${mf === "study" ? "active" : ""}" data-mode-filter="study">Study Only (${st.count})</button>
+              </div>
+              <span style="font-size:0.74rem;color:var(--muted);">Exam Mode tracks official readiness &amp; pacing; Study Mode tracks practice</span>
+            </div>
+
             <div class="kpi-grid">
-              <div class="kpi-box">
-                <div class="k-lbl">AVG SCORE</div>
-                <div class="k-val" style="color:${accColor}">${analytics.avgPct !== null ? `${analytics.avgPct.toFixed(1)}%` : "—"}</div>
-                <div class="k-sub">${analytics.matchingAttempts.length} attempt${analytics.matchingAttempts.length === 1 ? "" : "s"}</div>
-              </div>
-              <div class="kpi-box">
-                <div class="k-lbl">IMPROVEMENT</div>
-                <div class="k-val" style="color:${trendColor}">${trendText}</div>
-                <div class="k-sub">${trendSub}</div>
-              </div>
-              <div class="kpi-box">
-                <div class="k-lbl">BEST SCORE</div>
-                <div class="k-val" style="color:${analytics.bestPct !== null && analytics.bestPct >= 70 ? "var(--green)" : "var(--text)"}">${analytics.bestPct !== null ? `${analytics.bestPct.toFixed(1)}%` : "—"}</div>
-                <div class="k-sub">${analytics.passCount}/${analytics.matchingAttempts.length} passed (&ge;70%)</div>
-              </div>
-              <div class="kpi-box">
-                <div class="k-lbl">BANK COVERAGE</div>
-                <div class="k-val" style="color:var(--accent)">${analytics.totalBanked ? `${Math.round((analytics.seenQuestions / analytics.totalBanked) * 100)}%` : "—"}</div>
-                <div class="k-sub">${analytics.seenQuestions}/${analytics.totalBanked} Qs seen</div>
-              </div>
+              ${kpiBoxesHtml}
             </div>
 
             ${tabBodyHtml}
@@ -2132,7 +2312,7 @@
 
           <label class="field-label" for="q-slider" id="q-slider-label">${qCountLabel}</label>
           <div class="slider-row">
-            <input type="range" id="q-slider" min="${avail > 0 ? 1 : 0}" max="${Math.max(1, maxAllowed)}" value="${setupState.numQuestions}" ${avail === 0 ? "disabled" : ""} />
+            <input type="range" id="q-slider" min="${minAllowed}" max="${Math.max(1, maxAllowed)}" value="${setupState.numQuestions}" ${avail === 0 ? "disabled" : ""} />
             <div class="slider-val" id="slider-val">${setupState.numQuestions}</div>
           </div>
           <div class="preset-row">
@@ -2285,6 +2465,13 @@
       });
     });
 
+    root.querySelectorAll("button[data-mode-filter]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        setupState.modeFilter = btn.dataset.modeFilter;
+        renderSetup(true);
+      });
+    });
+
     root.querySelectorAll("button[data-setup-edit-note]").forEach(btn => {
       btn.addEventListener("click", () => {
         setupState.editingNoteQid = btn.dataset.setupEditNote;
@@ -2413,7 +2600,7 @@
       btn.addEventListener("click", () => {
         if (avail <= 0) return;
         const raw = btn.dataset.preset === "max" ? maxAllowed : Number(btn.dataset.preset);
-        syncCountDisplay(Math.min(raw, maxAllowed));
+        syncCountDisplay(Math.max(minAllowed, Math.min(raw, maxAllowed)));
       });
     });
 
@@ -2966,7 +3153,16 @@
             </div>
           </div>
           <div class="chart-wrap">
-            ${buildImprovementChartSvg(attemptScopeAnalytics.matchingAttempts)}
+            ${buildImprovementChartSvg(attemptScopeAnalytics.matchingAttempts, "all")}
+            <div class="chart-legend">
+              <div class="legend-items">
+                <span><span class="legend-line exam"></span>Exam Mode</span>
+                <span><span class="legend-line study"></span>Study Mode</span>
+                <span><span class="legend-dot" style="background:var(--green)"></span>&ge;70% Pass</span>
+                <span><span class="legend-dot" style="background:var(--red)"></span>&lt;70%</span>
+              </div>
+              <span>Tap any dot to switch attempts</span>
+            </div>
           </div>
         </div>`
       : "";
@@ -3094,7 +3290,7 @@
         <div>
           <div class="results-score">${attempt.percent.toFixed(1)}% &nbsp; (${attempt.correct} / ${attempt.total} Correct)</div>
           <div class="results-sub" style="color:${verdictColor};">
-            ${verdict} &nbsp;&bull;&nbsp; ${esc(modeLabel)} &nbsp;&bull;&nbsp; ${esc(formatDateTime(attempt.timestamp))} &nbsp;&bull;&nbsp; Time: ${formatDuration(attempt.elapsedSec)}
+            ${verdict} &nbsp;&bull;&nbsp; ${esc(modeLabel)} &nbsp;&bull;&nbsp; ${esc(formatDateTime(attempt.timestamp))} &nbsp;&bull;&nbsp; Time: ${formatDuration(attempt.elapsedSec)}${attempt.mode === "exam" && attempt.total > 0 ? ` &nbsp;&bull;&nbsp; Pace: ${formatPace(attempt.elapsedSec / attempt.total)}` : ""}
           </div>
           <div style="font-size:0.8rem;color:#e2e8f0;margin-top:3px;">
             Scope: ${esc(formatModuleScope(attemptMods))}
