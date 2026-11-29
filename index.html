@@ -1159,7 +1159,7 @@
 
   const CHOICE_KEYS = ["A", "B", "C", "D"];
   const STORAGE_KEY = "atc_basics_study_stats_v1";
-  const APP_VERSION = "v1.5.2"; // Versioning: small changes -> 1.x.y, bigger changes -> 1.x.0
+  const APP_VERSION = "v1.5.3"; // Versioning: small changes -> 1.x.y, bigger changes -> 1.x.0
   const UI_PREFS_KEY = "atc_basics_ui_prefs_v1";
   const SCHEMA_VERSION = 2; // v2 = official module numbers 2..31
   const EOC_PASS = 70.0;
@@ -1462,6 +1462,17 @@
     return ranges.length <= 4 ? `Modules ${ranges.join(", ")}` : `${modList.length} Selected Modules`;
   }
 
+  function weightedMean(entries) {
+    let wSum = 0;
+    let wTotal = 0;
+    for (const e of entries) {
+      const w = Math.max(1, Number(e.scopedTotal) || 0);
+      wSum += e.scopedPercent * w;
+      wTotal += w;
+    }
+    return wTotal > 0 ? wSum / wTotal : null;
+  }
+
   function summarizeSeries(list) {
     let trendDelta = null;
     let bestPct = null;
@@ -1471,18 +1482,17 @@
     if (list.length > 0) {
       const pcts = list.map(a => a.scopedPercent);
       bestPct = Math.max(...pcts);
-      avgPct = pcts.reduce((sum, v) => sum + v, 0) / pcts.length;
+      avgPct = weightedMean(list);
       passCount = pcts.filter(v => v >= EOC_PASS).length;
 
-      if (pcts.length >= 2) {
-        if (pcts.length <= 3) {
-          trendDelta = pcts[pcts.length - 1] - pcts[0];
+      if (list.length >= 2) {
+        if (list.length <= 3) {
+          trendDelta = list[list.length - 1].scopedPercent - list[0].scopedPercent;
         } else {
-          const half = Math.floor(pcts.length / 2);
-          const firstAvg = pcts.slice(0, half).reduce((a, b) => a + b, 0) / half;
-          const lastSlice = pcts.slice(-half);
-          const lastAvg = lastSlice.reduce((a, b) => a + b, 0) / lastSlice.length;
-          trendDelta = lastAvg - firstAvg;
+          const half = Math.floor(list.length / 2);
+          const firstAvg = weightedMean(list.slice(0, half));
+          const lastAvg = weightedMean(list.slice(-half));
+          if (firstAvg !== null && lastAvg !== null) trendDelta = lastAvg - firstAvg;
         }
       }
     }
@@ -1967,7 +1977,7 @@
         <div class="kpi-box">
           <div class="k-lbl">STUDY PRACTICE</div>
           <div class="k-val" style="color:${studyAvgColor}">${studyAvgText}</div>
-          <div class="k-sub">${st.count} study session${st.count === 1 ? "" : "s"}</div>
+          <div class="k-sub">Q-weighted &bull; ${st.count} session${st.count === 1 ? "" : "s"}</div>
         </div>
         <div class="kpi-box">
           <div class="k-lbl">STUDY TREND</div>
@@ -1989,7 +1999,7 @@
         <div class="kpi-box">
           <div class="k-lbl">EXAM READINESS</div>
           <div class="k-val" style="color:${examAvgColor}">${examAvgText}</div>
-          <div class="k-sub">${ex.count > 0 ? `${ex.passCount}/${ex.count} passed (&ge;70%)` : "No Exam Mode yet"}</div>
+          <div class="k-sub">${ex.count > 0 ? `Q-weighted &bull; ${ex.passCount}/${ex.count} &ge;70%` : "No Exam Mode yet"}</div>
         </div>
         <div class="kpi-box">
           <div class="k-lbl">EXAM TREND</div>
